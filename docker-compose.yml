@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # Backend API Server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: idfs-backend
+    ports:
+      - "8000:8000"
+      - "4840:4840"   # OPC UA
+      - "5020:5020"   # Modbus
+    environment:
+      - IDFS_HOST=0.0.0.0
+      - IDFS_PORT=8000
+      - IDFS_DEBUG=true
+      - OPCUA_PORT=4840
+      - MODBUS_PORT=5020
+      - MQTT_BROKER=mqtt
+      - MQTT_PORT=1883
+    volumes:
+      - ./backend/scenarios:/app/scenarios
+      - ./backend/mappings:/app/mappings
+    depends_on:
+      - mqtt
+    networks:
+      - idfs-network
+    restart: unless-stopped
+
+  # Frontend Web UI
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: idfs-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - idfs-network
+    restart: unless-stopped
+
+  # MQTT Broker (for MQTT simulator testing)
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: idfs-mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./docker/mosquitto/config:/mosquitto/config
+      - mqtt-data:/mosquitto/data
+      - mqtt-log:/mosquitto/log
+    networks:
+      - idfs-network
+    restart: unless-stopped
+
+networks:
+  idfs-network:
+    driver: bridge
+
+volumes:
+  mqtt-data:
+  mqtt-log:
+

@@ -1,0 +1,116 @@
+# Data Mapping for Compressor System
+# Maps PLC tags to server fields and client UI components
+
+name: Compressor Data Mapping
+description: Maps compressor PLC tags to server and client fields
+
+mappings:
+  - id: motor_speed
+    source:
+      simulator: PLC_Compressor
+      tag: Motor.Speed
+    target:
+      server_field: motor_rpm
+      client_field: rpm
+      database_column: compressor_motor_rpm
+    transform: "round(value, 1)"
+    validation:
+      min: 0
+      max: 2000
+      alarm_high: 1800
+    enabled: true
+    description: "Motor speed in RPM"
+
+  - id: motor_state
+    source:
+      simulator: PLC_Compressor
+      tag: Motor.State
+    target:
+      server_field: motor_running
+      client_field: isRunning
+      database_column: compressor_motor_state
+    transform: null
+    validation:
+      allowed_values: [true, false]
+    enabled: true
+    description: "Motor running state"
+
+  - id: temperature
+    source:
+      simulator: PLC_Compressor
+      tag: Temperature
+    target:
+      server_field: temp_celsius
+      client_field: temperature
+      database_column: compressor_temp
+    transform: "round(value, 2)"
+    validation:
+      min: -40
+      max: 150
+      alarm_low: 0
+      alarm_high: 100
+    enabled: true
+    description: "Compressor temperature"
+
+  - id: temperature_fahrenheit
+    source:
+      simulator: PLC_Compressor
+      tag: Temperature
+    target:
+      server_field: temp_fahrenheit
+      client_field: temperatureF
+      database_column: null
+    transform: "celsius_to_fahrenheit"
+    validation:
+      min: -40
+      max: 302
+    enabled: true
+    description: "Temperature in Fahrenheit"
+
+  - id: pressure
+    source:
+      simulator: PLC_Compressor
+      tag: Pressure
+    target:
+      server_field: pressure_bar
+      client_field: pressure
+      database_column: compressor_pressure
+    transform: "round(value, 2)"
+    validation:
+      min: 0
+      max: 10
+      alarm_high: 8
+    enabled: true
+    description: "Output pressure in bar"
+
+  - id: pressure_psi
+    source:
+      simulator: PLC_Compressor
+      tag: Pressure
+    target:
+      server_field: pressure_psi
+      client_field: pressurePsi
+      database_column: null
+    transform: "bar_to_psi"
+    validation:
+      min: 0
+      max: 145
+    enabled: true
+    description: "Pressure in PSI"
+
+  - id: vibration
+    source:
+      simulator: PLC_Compressor
+      tag: Vibration
+    target:
+      server_field: vibration_level
+      client_field: vibration
+      database_column: compressor_vibration
+    transform: "round(value, 3)"
+    validation:
+      min: 0
+      max: 50
+      alarm_high: 25
+    enabled: true
+    description: "Vibration level in mm/s"
+

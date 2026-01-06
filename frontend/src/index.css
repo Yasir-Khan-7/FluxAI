@@ -1,0 +1,700 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =====================================================
+   INDUSTRIAL DATA FLOW SIMULATOR - PREMIUM LIGHT THEME
+   Clean white glassmorphism with vibrant accents
+   ===================================================== */
+
+:root {
+  /* Core palette - Clean light theme */
+  --bg-base: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-surface: #f1f5f9;
+  --bg-elevated: #e2e8f0;
+  
+  /* Glass effects for light mode */
+  --glass-white: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-shadow: rgba(0, 0, 0, 0.06);
+  
+  /* Vibrant accents - more saturated for light bg */
+  --accent-primary: #0891b2;     /* Cyan 600 */
+  --accent-secondary: #7c3aed;   /* Purple 600 */
+  --accent-success: #059669;     /* Emerald 600 */
+  --accent-warning: #d97706;     /* Amber 600 */
+  --accent-danger: #dc2626;      /* Red 600 */
+  --accent-info: #2563eb;        /* Blue 600 */
+  
+  /* Gradient colors */
+  --gradient-start: #06b6d4;
+  --gradient-mid: #8b5cf6;
+  --gradient-end: #ec4899;
+  
+  /* Text colors for light mode */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   ANIMATED BACKGROUND - Light Theme
+   ===================================================== */
+
+.bg-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.08), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(139, 92, 246, 0.06), transparent),
+    radial-gradient(ellipse 50% 30% at 0% 100%, rgba(16, 185, 129, 0.05), transparent),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 100% 100% at 50% 0%, black 40%, transparent 70%);
+}
+
+.bg-noise {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* =====================================================
+   CUSTOM SCROLLBAR - Light Theme
+   ===================================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #cbd5e1, #94a3b8);
+  border-radius: 10px;
+  border: 2px solid #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #0891b2, #06b6d4);
+}
+
+/* =====================================================
+   GLASSMORPHISM COMPONENTS - Light Theme
+   ===================================================== */
+
+@layer components {
+  /* Glass Card - Light */
+  .glass {
+    @apply relative overflow-hidden;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 
+      0 4px 24px rgba(0, 0, 0, 0.06),
+      0 1px 2px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.5) 0%,
+      transparent 50%
+    );
+    pointer-events: none;
+  }
+
+  /* Premium Card - Light */
+  .card {
+    @apply glass rounded-2xl transition-all duration-300;
+  }
+  
+  .card:hover {
+    border-color: rgba(8, 145, 178, 0.3);
+    box-shadow: 
+      0 8px 32px rgba(8, 145, 178, 0.12),
+      0 4px 12px rgba(0, 0, 0, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  
+  .card-header {
+    @apply px-6 py-4 border-b border-slate-200/60 flex items-center justify-between;
+  }
+  
+  .card-body {
+    @apply p-6;
+  }
+
+  /* Gradient Border Card - Light */
+  .card-gradient {
+    @apply relative rounded-2xl p-[2px] overflow-hidden;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-primary));
+    background-size: 200% 200%;
+    animation: gradient-shift 8s ease infinite;
+  }
+  
+  .card-gradient > * {
+    @apply bg-white rounded-2xl;
+  }
+
+  /* Buttons - Light Theme */
+  .btn {
+    @apply relative px-5 py-2.5 rounded-xl font-semibold text-sm
+           transition-all duration-300 ease-out
+           disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none;
+    overflow: hidden;
+  }
+  
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+  .btn:hover::before {
+    opacity: 1;
+  }
+  
+  .btn-primary {
+    @apply bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/30;
+  }
+  
+  .btn-primary:hover {
+    @apply shadow-xl shadow-cyan-500/40 scale-[1.02];
+  }
+  
+  .btn-secondary {
+    @apply bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-sm;
+  }
+  
+  .btn-success {
+    @apply bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30;
+  }
+  
+  .btn-success:hover {
+    @apply shadow-xl shadow-emerald-500/40 scale-[1.02];
+  }
+  
+  .btn-danger {
+    @apply bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg shadow-red-500/30;
+  }
+  
+  .btn-danger:hover {
+    @apply shadow-xl shadow-red-500/40 scale-[1.02];
+  }
+  
+  .btn-warning {
+    @apply bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/30;
+  }
+  
+  .btn-warning:hover {
+    @apply shadow-xl shadow-amber-500/40 scale-[1.02];
+  }
+  
+  .btn-ghost {
+    @apply bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  
+  .btn-xs {
+    @apply px-2.5 py-1 text-xs rounded-lg;
+  }
+  
+  .btn-sm {
+    @apply px-3 py-1.5 text-sm rounded-lg;
+  }
+  
+  .btn-lg {
+    @apply px-8 py-3.5 text-base rounded-xl;
+  }
+
+  /* Inputs - Light Theme */
+  .input {
+    @apply w-full px-4 py-3 rounded-xl
+           bg-white border border-slate-200
+           text-slate-900 placeholder-slate-400
+           transition-all duration-300
+           focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10
+           focus:bg-white shadow-sm;
+  }
+  
+  .input-group {
+    @apply relative;
+  }
+  
+  .input-group .input {
+    @apply pl-11;
+  }
+  
+  .input-group-icon {
+    @apply absolute left-4 top-1/2 -translate-y-1/2 text-slate-400;
+  }
+
+  /* Badges - Light Theme with vibrant colors */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider;
+  }
+  
+  .badge-primary {
+    @apply bg-cyan-100 text-cyan-700 ring-1 ring-cyan-200;
+  }
+  
+  .badge-success {
+    @apply bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200;
+  }
+  
+  .badge-warning {
+    @apply bg-amber-100 text-amber-700 ring-1 ring-amber-200;
+  }
+  
+  .badge-danger {
+    @apply bg-red-100 text-red-700 ring-1 ring-red-200;
+  }
+  
+  .badge-info {
+    @apply bg-blue-100 text-blue-700 ring-1 ring-blue-200;
+  }
+  
+  .badge-purple {
+    @apply bg-purple-100 text-purple-700 ring-1 ring-purple-200;
+  }
+
+  /* Status Dot - Light Theme */
+  .status-dot {
+    @apply relative w-2.5 h-2.5 rounded-full;
+  }
+  
+  .status-dot::after {
+    content: '';
+    @apply absolute inset-0 rounded-full animate-ping;
+    background: inherit;
+    opacity: 0.5;
+  }
+  
+  .status-dot-success {
+    @apply bg-emerald-500;
+  }
+  
+  .status-dot-warning {
+    @apply bg-amber-500;
+  }
+  
+  .status-dot-danger {
+    @apply bg-red-500;
+  }
+  
+  .status-dot-info {
+    @apply bg-blue-500;
+  }
+
+  /* Tables - Light Theme */
+  .table {
+    @apply w-full text-left;
+  }
+  
+  .table thead {
+    @apply border-b-2 border-slate-200;
+  }
+  
+  .table th {
+    @apply px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50;
+  }
+  
+  .table td {
+    @apply px-4 py-4 text-sm text-slate-700;
+  }
+  
+  .table tbody tr {
+    @apply border-b border-slate-100 transition-colors hover:bg-slate-50/80;
+  }
+
+  /* Tabs - Light Theme */
+  .tabs {
+    @apply flex gap-1 p-1.5 rounded-xl bg-slate-100;
+  }
+  
+  .tab {
+    @apply px-4 py-2 rounded-lg text-sm font-medium text-slate-500 
+           transition-all duration-200 hover:text-slate-700 hover:bg-white/60;
+  }
+  
+  .tab-active {
+    @apply bg-white text-cyan-600 shadow-sm ring-1 ring-slate-200/60;
+  }
+
+  /* Stat Cards - Light Theme */
+  .stat-card {
+    @apply glass rounded-2xl p-6 relative overflow-hidden;
+  }
+  
+  .stat-card::after {
+    content: '';
+    @apply absolute -right-8 -bottom-8 w-32 h-32 rounded-full opacity-20;
+    background: currentColor;
+    filter: blur(40px);
+  }
+  
+  .stat-value {
+    @apply text-4xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent;
+  }
+  
+  .stat-label {
+    @apply text-sm text-slate-500 mt-1 font-medium;
+  }
+  
+  .stat-change {
+    @apply text-xs font-semibold mt-2 flex items-center gap-1;
+  }
+
+  /* Protocol Tags - Light Theme */
+  .protocol-tag {
+    @apply px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider;
+  }
+  
+  .protocol-opcua {
+    @apply bg-blue-100 text-blue-700 ring-1 ring-blue-200;
+  }
+  
+  .protocol-modbus {
+    @apply bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200;
+  }
+  
+  .protocol-mqtt {
+    @apply bg-purple-100 text-purple-700 ring-1 ring-purple-200;
+  }
+  
+  .protocol-rest {
+    @apply bg-orange-100 text-orange-700 ring-1 ring-orange-200;
+  }
+
+  /* Modal - Light Theme */
+  .modal-backdrop {
+    @apply fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4;
+  }
+  
+  .modal {
+    @apply glass rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 
+      0 25px 50px -12px rgba(0, 0, 0, 0.15),
+      0 0 0 1px rgba(0, 0, 0, 0.05);
+  }
+  
+  .modal-header {
+    @apply px-6 py-5 border-b border-slate-200 flex items-center justify-between;
+  }
+  
+  .modal-body {
+    @apply p-6 overflow-y-auto;
+  }
+  
+  .modal-footer {
+    @apply px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3 bg-slate-50/50;
+  }
+
+  /* Tooltips - Light Theme */
+  .tooltip {
+    @apply relative;
+  }
+  
+  .tooltip::after {
+    content: attr(data-tooltip);
+    @apply absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 
+           rounded-lg text-xs font-medium whitespace-nowrap
+           bg-slate-800 text-white opacity-0 invisible
+           transition-all duration-200 shadow-lg;
+  }
+  
+  .tooltip:hover::after {
+    @apply opacity-100 visible;
+  }
+}
+
+/* =====================================================
+   ANIMATIONS
+   ===================================================== */
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    box-shadow: 0 0 20px rgba(8, 145, 178, 0.4);
+  }
+  50% { 
+    box-shadow: 0 0 40px rgba(8, 145, 178, 0.6), 0 0 60px rgba(8, 145, 178, 0.3);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes slide-up {
+  from { 
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from { 
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to { 
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes data-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Animation utilities */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s ease-out;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+.animate-data-pulse {
+  animation: data-pulse 1s ease-in-out infinite;
+}
+
+/* Stagger children animations */
+.stagger-children > * {
+  animation: slide-up 0.5s ease-out backwards;
+}
+
+.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.3s; }
+
+/* =====================================================
+   SPECIAL EFFECTS - Light Theme
+   ===================================================== */
+
+/* Glow text */
+.text-glow {
+  text-shadow: 0 0 20px currentColor;
+}
+
+/* Gradient text - more vibrant for light bg */
+.text-gradient {
+  @apply bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 bg-clip-text text-transparent;
+}
+
+.text-gradient-warm {
+  @apply bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent;
+}
+
+.text-gradient-cool {
+  @apply bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-500 bg-clip-text text-transparent;
+}
+
+/* Shine effect on hover */
+.shine-effect {
+  @apply relative overflow-hidden;
+}
+
+.shine-effect::after {
+  content: '';
+  @apply absolute inset-0 -translate-x-full;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.5),
+    transparent
+  );
+  transition: transform 0.6s ease;
+}
+
+.shine-effect:hover::after {
+  transform: translateX(100%);
+}
+
+/* Border glow - Light Theme */
+.border-glow {
+  box-shadow: 
+    0 0 0 1px rgba(8, 145, 178, 0.3),
+    0 0 20px rgba(8, 145, 178, 0.15);
+}
+
+/* Live indicator - Light Theme */
+.live-indicator {
+  @apply flex items-center gap-2 text-xs font-semibold text-emerald-600;
+}
+
+.live-indicator::before {
+  content: '';
+  @apply w-2 h-2 rounded-full bg-emerald-500 animate-pulse;
+}
+
+/* Value highlight animation */
+.value-highlight {
+  @apply relative;
+}
+
+.value-highlight.updated::after {
+  content: '';
+  @apply absolute inset-0 rounded bg-cyan-500/20;
+  animation: fade-in 0.2s ease-out reverse forwards;
+}
+
+/* Connection line - Light Theme */
+.connection-line {
+  @apply h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent;
+}
+
+/* =====================================================
+   RESPONSIVE UTILITIES
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .card-header {
+    @apply px-4 py-3;
+  }
+  
+  .card-body {
+    @apply p-4;
+  }
+  
+  .stat-value {
+    @apply text-2xl;
+  }
+}
+
+/* =====================================================
+   LEGACY COMPATIBILITY (for existing components)
+   ===================================================== */
+
+/* Map old classes to new light system */
+.bg-industrial-950 { background-color: var(--bg-base); }
+.bg-industrial-900 { background-color: var(--bg-subtle); }
+.bg-industrial-800 { background-color: var(--bg-surface); }
+.bg-industrial-700 { background-color: var(--bg-elevated); }
+.text-industrial-100 { color: var(--text-primary); }
+.text-industrial-200 { color: var(--text-secondary); }
+.text-industrial-300 { color: var(--text-secondary); }
+.text-industrial-400 { color: var(--text-muted); }
+.text-industrial-500 { color: var(--text-muted); }
+.border-industrial-600 { border-color: rgba(0, 0, 0, 0.1); }
+.border-industrial-700 { border-color: rgba(0, 0, 0, 0.08); }
+.text-neon-cyan { color: var(--accent-primary); }
+.text-neon-orange { color: var(--accent-warning); }
+.bg-neon-cyan\/20 { background-color: rgba(8, 145, 178, 0.15); }
+.border-neon-cyan { border-color: var(--accent-primary); }
+.bg-status-good\/20 { background-color: rgba(5, 150, 105, 0.15); }
+.text-status-good { color: var(--accent-success); }
+.bg-status-error\/20 { background-color: rgba(220, 38, 38, 0.15); }
+.text-status-error { color: var(--accent-danger); }
+.bg-status-warning\/20 { background-color: rgba(217, 119, 6, 0.15); }
+.text-status-warning { color: var(--accent-warning); }
+.bg-grid-pattern { 
+  background-image: 
+    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}

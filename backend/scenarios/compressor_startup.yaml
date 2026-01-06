@@ -1,0 +1,152 @@
+# Compressor Startup Sequence Scenario
+# Simulates a compressor starting up with temperature monitoring
+
+name: Compressor Startup Sequence
+description: |
+  Simulates a compressor starting up with the following sequence:
+  1. Motor starts (state = true)
+  2. Motor speed ramps up to 1500 RPM over 10 seconds
+  3. Temperature fluctuates between 60-80°C
+  4. At t=40s, an overheat condition occurs (spike to 120°C)
+
+time_scale: 1.0
+duration: 60
+loop: false
+
+sources:
+  - type: opcua
+    name: PLC_Compressor
+    enabled: true
+    update_interval_ms: 500
+    port: 4840
+    namespace: "http://compressor-sim.local"
+    tags:
+      - name: Motor.State
+        data_type: boolean
+        description: "Motor running state"
+        initial_value: false
+      - name: Motor.Speed
+        data_type: float
+        unit: RPM
+        description: "Motor speed in RPM"
+        initial_value: 0
+        min_value: 0
+        max_value: 2000
+      - name: Temperature
+        data_type: float
+        unit: Celsius
+        description: "Compressor temperature"
+        initial_value: 25
+        min_value: -40
+        max_value: 150
+      - name: Pressure
+        data_type: float
+        unit: Bar
+        description: "Output pressure"
+        initial_value: 0
+        min_value: 0
+        max_value: 10
+      - name: Vibration
+        data_type: float
+        unit: mm/s
+        description: "Vibration level"
+        initial_value: 0
+        min_value: 0
+        max_value: 50
+
+steps:
+  # t=0: Start the motor
+  - time: 0
+    description: "Motor start command"
+    actions:
+      - tag: Motor.State
+        value: true
+        description: "Turn on motor"
+
+  # t=2: Begin speed ramp
+  - time: 2
+    description: "Motor speed ramp up"
+    actions:
+      - tag: Motor.Speed
+        pattern:
+          type: ramp
+          from: 0
+          to: 1500
+          duration: 10
+        description: "Ramp speed from 0 to 1500 RPM"
+
+  # t=5: Pressure starts building
+  - time: 5
+    description: "Pressure buildup"
+    actions:
+      - tag: Pressure
+        pattern:
+          type: ramp
+          from: 0
+          to: 6
+          duration: 15
+        description: "Pressure ramps to operating level"
+
+  # t=10: Temperature starts rising
+  - time: 10
+    description: "Temperature rise"
+    actions:
+      - tag: Temperature
+        pattern:
+          type: ramp
+          from: 25
+          to: 65
+          duration: 10
+        description: "Temperature rises as compressor warms up"
+
+  # t=20: Normal operation with fluctuations
+  - time: 20
+    description: "Normal operation"
+    actions:
+      - tag: Temperature
+        pattern:
+          type: sine
+          amplitude: 5
+          frequency: 0.1
+          offset: 70
+        description: "Temperature fluctuates around 70°C"
+      - tag: Motor.Speed
+        pattern:
+          type: noise
+          base: 1500
+          stddev: 10
+        description: "Small speed variations"
+      - tag: Vibration
+        pattern:
+          type: sine
+          amplitude: 2
+          frequency: 0.5
+          offset: 5
+        description: "Normal vibration pattern"
+
+  # t=40: Overheat condition
+  - time: 40
+    description: "Overheat condition"
+    actions:
+      - tag: Temperature
+        pattern:
+          type: spike
+          value: 120
+          base: 70
+          duration: 5
+          rise_time: 1
+          fall_time: 2
+        description: "Temperature spike - overheat!"
+
+  # t=50: Return to normal
+  - time: 50
+    description: "Return to normal"
+    actions:
+      - tag: Temperature
+        pattern:
+          type: sine
+          amplitude: 3
+          frequency: 0.1
+          offset: 68
+        description: "Temperature stabilizes"
+

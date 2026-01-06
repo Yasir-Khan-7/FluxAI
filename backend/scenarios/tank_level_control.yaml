@@ -1,0 +1,157 @@
+# Tank Level Control Scenario
+# Simulates a tank filling and draining with level control
+
+name: Tank Level Control
+description: |
+  Simulates a tank with:
+  - Inlet valve control
+  - Outlet valve control
+  - Level sensor
+  - Temperature monitoring
+  - Overflow alarm
+
+time_scale: 1.0
+duration: 120
+loop: true
+
+sources:
+  - type: modbus
+    name: Tank_PLC
+    enabled: true
+    update_interval_ms: 500
+    host: localhost
+    port: 5020
+    unit_id: 1
+    tags:
+      - name: Level
+        data_type: float
+        unit: "%"
+        description: "Tank level percentage"
+        initial_value: 20
+        min_value: 0
+        max_value: 100
+      - name: Temperature
+        data_type: float
+        unit: Celsius
+        description: "Liquid temperature"
+        initial_value: 22
+      - name: InletValve
+        data_type: boolean
+        description: "Inlet valve state"
+        initial_value: false
+      - name: OutletValve
+        data_type: boolean
+        description: "Outlet valve state"
+        initial_value: false
+      - name: FlowRate
+        data_type: float
+        unit: L/min
+        description: "Current flow rate"
+        initial_value: 0
+      - name: HighLevelAlarm
+        data_type: boolean
+        description: "High level alarm"
+        initial_value: false
+      - name: LowLevelAlarm
+        data_type: boolean
+        description: "Low level alarm"
+        initial_value: false
+
+steps:
+  # t=0: Initial state - low level alarm active
+  - time: 0
+    description: "Initial state"
+    actions:
+      - tag: LowLevelAlarm
+        value: true
+      - tag: Level
+        value: 15
+
+  # t=5: Open inlet valve to fill
+  - time: 5
+    description: "Start filling"
+    actions:
+      - tag: InletValve
+        value: true
+      - tag: FlowRate
+        pattern:
+          type: ramp
+          from: 0
+          to: 50
+          duration: 3
+      - tag: Level
+        pattern:
+          type: ramp
+          from: 15
+          to: 80
+          duration: 40
+
+  # t=10: Clear low level alarm
+  - time: 10
+    description: "Clear low alarm"
+    actions:
+      - tag: LowLevelAlarm
+        value: false
+
+  # t=45: Close inlet valve
+  - time: 45
+    description: "Stop filling"
+    actions:
+      - tag: InletValve
+        value: false
+      - tag: FlowRate
+        pattern:
+          type: ramp
+          from: 50
+          to: 0
+          duration: 2
+
+  # t=50: Level stabilizes with small variations
+  - time: 50
+    description: "Level stable"
+    actions:
+      - tag: Level
+        pattern:
+          type: noise
+          base: 80
+          stddev: 0.5
+
+  # t=60: Start draining
+  - time: 60
+    description: "Start draining"
+    actions:
+      - tag: OutletValve
+        value: true
+      - tag: FlowRate
+        pattern:
+          type: ramp
+          from: 0
+          to: -30
+          duration: 2
+      - tag: Level
+        pattern:
+          type: ramp
+          from: 80
+          to: 20
+          duration: 50
+
+  # t=100: Low level alarm
+  - time: 100
+    description: "Low level warning"
+    actions:
+      - tag: LowLevelAlarm
+        value: true
+
+  # t=110: Close outlet valve
+  - time: 110
+    description: "Stop draining"
+    actions:
+      - tag: OutletValve
+        value: false
+      - tag: FlowRate
+        pattern:
+          type: ramp
+          from: -30
+          to: 0
+          duration: 2
+
